@@ -10,17 +10,14 @@ function _init()
   init_items()
   init_save_data()
   -- debug
-  -- reset_save_data()
+  reset_save_data()
 
-  load_save_data()
+  -- load_save_data()
 
   gravity = 0.4         -- increase falling speed (dy) over time
-  friction = 0.8        -- decrease horizontal mvmt (dx) over time
-  map_trans_spd = 0.30  -- should be between 0 and 1
-
-  -- simple camera
-  -- cam_x = 0
-  -- cam_y = 0
+  friction = 0.76       -- decrease horizontal mvmt (dx) over time
+  map_trans_spd = 0.15  -- should be between 0 and 1
+  cam_trans_spd = 10
 
   -- map coordinates
   map_pt  = {x = 0, y = 0}
@@ -31,8 +28,7 @@ function _init()
   hb_p2 = {x = 0, y = 0}
 
   -- map limits
-  map_start = 0
-  map_end   = (50 * 8)
+  map_limit = {mx = 128, my = 64}
 
   -- play music
   music(0, 0, 0)
@@ -42,7 +38,7 @@ end
 function _update()
   player_update()
   player_animate()
-  -- free_camera_update()
+  animate_feathers()
   camera_update()
   map_update()
 end
@@ -51,7 +47,7 @@ end
 function _draw()
   cls(12)
 
-  map(0, 0, 0, 0, 128, 32)
+  map(0, 0, 0, 0, 128, 64)
 
   -- draw_sky()
 
@@ -65,7 +61,7 @@ function _draw()
   -- rect(hb_p1.x, hb_p1.y, hb_p2.x, hb_p2.y, 8)
 
   -- debug
-  print_debug_info()
+  -- print_debug_info()
 end
 
 
@@ -78,76 +74,32 @@ function draw_sky()
 end
 
 
-function free_camera_update()
-  -- center camera on player
-  cam_x = player.x - 64 + (player.w / 2)
-  cam_y = player.y - 64 + (player.h / 2)
-
-  if cam_x < map_start then
-    cam_x = map_start
-  end
-  if cam_x > map_end - 128 then
-    cam_x = map_end - 128
-  end
-
-  camera(cam_x, cam_y)
-end
-
-
 function camera_update()
-  --normally we'd just set cx,cy
-  --to mx*8,my*8 which would snap
-  --the camera to the current map
-  --location. instead we're going
-  --to smoothly change cx,cy over
-  --time to match mx*8,my*8. we
-  --will be reducing the distance
-  --between cx,cy and mx*8,my*8
-  --by a percentage each time, so
-  --when they are far apart, it
-  --will change a lot, but as
-  --cx,cy gets closer and closer,
-  --they'll change less and less.
-  --this makes it seem like the 
-  --camera smoothly slows down 
-  --to a stop when moving.
- 
   --first we need to know how far
-  --from cx,cy is from mx*8,my*8.
-  cx_diff = map_pt.x * 8 - cam.x
-  cy_diff = map_pt.y * 8 - cam.y
-  
-  --it's not worth dealing with
-  --tiny amounts of difference
-  --between the camera and map
-  --location, so just set it to
-  --zero if the difference is
-  --low enough.
-  if (abs(cx_diff) < 0.05) cx_diff = 0
-  if (abs(cy_diff) < 0.05) cy_diff = 0
-  
-  --instead of reducing the
-  --distance by a set amount each
-  --time, we're going to reduce
-  --the distance by a percentage
-  --of the distance. this means
-  --when it's far away, the
-  --camera will move a lot, but
-  --as it gets closer, it will
-  --only move a little each time.
-  --we find that percentage by
-  --multiplying the difference
-  --in distance by the transition
-  --speed that was set in _init()
-  cx_diff *= map_trans_spd
-  cy_diff *= map_trans_spd
-  
+  --from cx,cy is from mx*8, my*8.
+  cam_diff = 
+  {
+    x = map_pt.x * 8 - cam.x,
+    y = map_pt.y * 8 - cam.y
+  }
+
   --now we add that reduced
   --distance to cx,cy to move
   --them closer to mx*8,my*8
-  cam.x += cx_diff
-  cam.y += cy_diff
-  
+  cam_trans = 
+  {
+    x = min(abs(cam_diff.x), cam_trans_spd),
+    y = min(abs(cam_diff.y), cam_trans_spd)
+  }
+
+  if      cam_diff.x > 0  then cam.x += cam_trans.x
+  elseif  cam_diff.x < 0  then cam.x -= cam_trans.x
+  end
+
+  if      cam_diff.y > 0  then cam.y += cam_trans.y
+  elseif  cam_diff.y < 0  then cam.y -= cam_trans.y
+  end
+
   camera(cam.x, cam.y)
 end
 

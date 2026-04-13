@@ -10,13 +10,13 @@ function collide_map(obj, aim, flag)
   -- put hitbox in front of dir that object is facing
   if aim == "left" then
     hb_p1.x = x - 1
-    hb_p1.y = y
+    hb_p1.y = y + 1
     hb_p2.x = x
     hb_p2.y = y + h - 1
 
   elseif aim == "right" then
     hb_p1.x = x + w - 1
-    hb_p1.y = y
+    hb_p1.y = y + 1
     hb_p2.x = x + w
     hb_p2.y = y + h - 1
 
@@ -94,7 +94,8 @@ function print_debug_info()
   print("y_state: " .. player.y_state, cam.x + 8, cam.y + 24, 7)
   -- print("jumps_left: " .. player.jumps_left, cam.x + 8, cam.y + 32, 7)
   -- print("player: [" .. player.x .. "," .. player.y .. "]", cam.x + 8, cam.y + 32, 7)
-  print("room_saved: "  .. tostring(room_saved), cam.x + 8, cam.y + 32, 7)
-  print("map: [" .. map_pt.x .. "," .. map_pt.y .. "]", cam.x + 8, cam.y + 40, 7)
-  print("cam: [" .. cam.x .. "," .. cam.y .. "]", cam.x + 8, cam.y + 48, 7)
+  -- print("room_saved: "  .. tostring(room_saved), cam.x + 8, cam.y + 32, 7)
+  print("map: [" .. map_pt.x .. "," .. map_pt.y .. "]", cam.x + 8, cam.y + 32, 7)
+  print("cam: [" .. cam.x .. "," .. cam.y .. "]", cam.x + 8, cam.y + 40, 7)
+  print("cam_diff: [" .. cam_diff.x .. "," .. cam_diff.y .. "]", cam.x + 8, cam.y + 48, 7)
 end

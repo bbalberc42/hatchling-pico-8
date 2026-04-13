@@ -2,15 +2,17 @@ function init_player()
   player = 
   {
     sp          = 1,
-    x           = 16,
-    y           = (29 * 8),
+    -- x           = 16,
+    -- y           = (29 * 8),
+    x           = (17 * 8),
+    y           = (46 * 8),
     w           = 8,
     h           = 8,
     flp         = false,
     dx          = 0,
     dy          = 0,
     max_dx      = 2,
-    max_dy      = 3,
+    max_dy      = 5.0,
     acc         = 0.5,
     boost       = 3.5,
     anim        = 0,
@@ -128,12 +130,8 @@ function player_update()
   player.y += player.dy
 
   -- limit player to map
-  if player.x < map_start then
-    player.x = map_start
-  end
-  if player.x > map_end - player.w then
-    player.x = map_end - player.w
-  end
+  player.x = mid(0, player.x, ((map_limit.mx * 8) - player.w))
+  player.y = mid(0, player.y, ((map_limit.my * 8) - player.h))
 
   -- check item collision
   for feather in all(feathers) do
